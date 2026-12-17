@@ -144,6 +144,7 @@ var secretUrls = {
   registryPassword: '${keyVault.properties.vaultUri}secrets/registry-password'
   redisPassword: '${keyVault.properties.vaultUri}secrets/redis-password'
   smtpPassword: '${keyVault.properties.vaultUri}secrets/smtp-password'
+  secUserAgent: '${keyVault.properties.vaultUri}secrets/sec-user-agent'
 }
 
 module cache './modules/cache.bicep' = {
@@ -199,6 +200,7 @@ module aiAnalytics './modules/ai-analytics.bicep' = {
     identityClientId: secretsIdentity.properties.clientId
     mcpApiBaseUrl: 'https://${backend.outputs.fqdn}/api/v1/mcp'
     frontendOrigin: 'https://${frontend.outputs.fqdn}'
+    secUserAgentSecretUrl: secretUrls.secUserAgent
     tags: union(tags, {
       Component: 'AI'
       Service: serviceNames.aiAnalytics

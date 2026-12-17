@@ -39,7 +39,7 @@ resource app 'Microsoft.App/containerApps@2025-10-02-preview' = {
       containers: [
         {
           name: 'redis'
-          image: 'docker.io/redis:latest'
+          image: 'docker.io/redis:8'
           command: [
             'sh'
             '-c'
