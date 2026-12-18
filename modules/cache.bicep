@@ -45,7 +45,7 @@ resource app 'Microsoft.App/containerApps@2025-10-02-preview' = {
             '-c'
           ]
           args: [
-            'exec redis-server --loadmodule /usr/local/lib/redis/modules/redisearch.so --requirepass "$REDIS_PASSWORD"'
+            'exec redis-server --loadmodule /usr/local/lib/redis/modules/redisearch.so --loadmodule /usr/local/lib/redis/modules/rejson.so --requirepass "$REDIS_PASSWORD"'
           ]
           env: [
             {
