@@ -75,7 +75,7 @@ Configure these secrets in your GitHub repository before deployment:
 | `AZURE_TENANT_ID`       | Azure tenant ID (OIDC)                   |
 | `AZURE_SUBSCRIPTION_ID` | Azure subscription ID (OIDC)             |
 
-GitHub Actions only supplies Azure OIDC credentials and the image-tag workflow inputs. It does not supply infrastructure configuration, application settings, registry credentials, or secret values.
+GitHub Actions supplies Azure OIDC credentials, the image tag inputs, and the optional `ENABLE_REAL_INVESTMENT_PRICES` repository variable.
 
 ## Production Configuration
 
@@ -84,7 +84,9 @@ Set the non-secret infrastructure and deployment values in the checked-in parame
 - `main.production.bicepparam`
 - `cert-binding.production.bicepparam`
 
-These files contain the production values for the Azure region, Key Vault, managed identity, registry, service names, SQL names, SQL network access, image defaults, gateway domain, certificate name, environment, and resource tags. GitHub Actions reads the Container Apps environment and gateway domain from `main.production.bicepparam`; it can override only image tags, the revision suffix, and certificate creation state for a particular deployment.
+These files contain the production values for the Azure region, Key Vault, managed identity, registry, service names, SQL names, SQL network access, image defaults, gateway domain, certificate name, environment, and resource tags. GitHub Actions reads the Container Apps environment and gateway domain from `main.production.bicepparam` and supplies the image tags, revision suffix, certificate creation state, and investment price setting.
+
+To enable automatic real closing prices, set the GitHub repository variable `ENABLE_REAL_INVESTMENT_PRICES` to `true` and configure the backend's `massive-api-key` in Key Vault. This selects `MassivePersonal` and keeps at least one backend replica running so the daily refresh can run between requests. Direct Bicep deployments can set `enableRealInvestmentPrices=true`.
 
 The current production registry username is `sziszka90`; update it in both parameter files if the registry account changes. The registry password remains in Key Vault as `registry-password`.
 
@@ -110,7 +112,7 @@ Gateway routing values are not secrets and are not GitHub Actions inputs. The ga
 
 The GitHub Actions OIDC identity must be allowed to create role assignments on the Key Vault and must have the `Microsoft.KeyVault/vaults/deploy/action` permission on the Key Vault or resource group. **Contributor** or **Owner** includes this deployment action; a least-privilege custom role containing only this action is also suitable. The workflow enables Key Vault template deployment access and sets the required `AzureServices` network ACL bypass before running the Bicep deployment. The template separately grants the Container Apps identity the **Key Vault Secrets User** role for runtime secret reads. The SQL module reads `sql-admin-login` and `sql-admin-password` during deployment, while the Redis container reads `redis-password` at runtime.
 
-The AI Analytics and Backend load secrets directly with Azure Identity and Key Vault SDKs. Their Container Apps receive only `AZURE_CLIENT_ID` from Bicep, which selects the `finance-app-secrets` user-assigned identity. Each service gets its Key Vault URI from its tracked runtime configuration. This explicit client ID is required when using a user-assigned identity with `DefaultAzureCredential`.
+The AI Analytics and Backend load secrets directly with Azure Identity and Key Vault SDKs. Bicep sets `AZURE_CLIENT_ID` to select the `finance-app-secrets` user-assigned identity. Each service gets its Key Vault URI from its tracked runtime configuration. This explicit client ID is required when using a user-assigned identity with `DefaultAzureCredential`.
 
 ### SQL Network Access
 

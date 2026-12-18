@@ -9,6 +9,7 @@ param revisionSuffix string
 param identityClientId string
 param tags object
 param registryPasswordSecretUrl string
+param enableRealInvestmentPrices bool
 
 resource app 'Microsoft.App/containerApps@2025-10-02-preview' = {
   name: name
@@ -56,6 +57,10 @@ resource app 'Microsoft.App/containerApps@2025-10-02-preview' = {
               name: 'AZURE_CLIENT_ID'
               value: identityClientId
             }
+            {
+              name: 'InvestmentMarketDataSettings__ProviderMode'
+              value: enableRealInvestmentPrices ? 'MassivePersonal' : 'SyntheticDemo'
+            }
           ]
           resources: {
             cpu: json('0.5')
@@ -64,7 +69,7 @@ resource app 'Microsoft.App/containerApps@2025-10-02-preview' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: enableRealInvestmentPrices ? 1 : 0
         maxReplicas: 10
         cooldownPeriod: 300
         pollingInterval: 30

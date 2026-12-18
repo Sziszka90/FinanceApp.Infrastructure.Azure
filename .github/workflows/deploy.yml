@@ -135,6 +135,7 @@ jobs:
             --parameters \
               ./main.production.bicepparam \
               "backendImageTag=$BACKEND_IMAGE_TAG" \
+              "enableRealInvestmentPrices=${{ vars.ENABLE_REAL_INVESTMENT_PRICES == 'true' }}" \
               "frontendImageTag=$FRONTEND_IMAGE_TAG" \
               "aiAnalyticsImageTag=$AI_ANALYTICS_IMAGE_TAG" \
               "gatewayImageTag=$GATEWAY_IMAGE_TAG" \

@@ -17,6 +17,7 @@ param containerRegistryUsername string
 param rabbitMqUsername string
 param revisionSuffix string = utcNow('yyyyMMddHHmmss')
 param backendImageTag string
+param enableRealInvestmentPrices bool = false
 param frontendImageTag string
 param aiAnalyticsImageTag string
 param gatewayImageTag string
@@ -222,6 +223,7 @@ module backend './modules/backend.bicep' = {
     registryServer: containerRegistryServer
     registryUsername: containerRegistryUsername
     imageTag: backendImageTag
+    enableRealInvestmentPrices: enableRealInvestmentPrices
     revisionSuffix: revisionSuffix
     identityClientId: secretsIdentity.properties.clientId
     tags: union(tags, {
